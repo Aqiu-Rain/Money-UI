@@ -31,6 +31,15 @@ const messages = {
             tzw: 'Stop Bits',
             csz: 'Timeout',
             save_setting: 'Save Setting',
+            clear_history: 'Clear History',
+            clear_first_title: 'Confirm Delete',
+            clear_first_msg: 'Are you sure you want to delete all history records?',
+            cancel: 'Cancel',
+            confirm_delete: 'Confirm Delete',
+            clear_second_title: 'Second Confirmation',
+            clear_second_msg: 'All banknote records will be permanently deleted. Do you want to start deleting?',
+            start_delete: 'Start Deleting',
+            clear_success: 'All history records have been cleared.',
         }
     },
     zh: {
@@ -62,6 +71,15 @@ const messages = {
             tzw: '停止位',
             csz: '超时值',
             save_setting: '保存设置',
+            clear_history: '清空历史记录',
+            clear_first_title: '确认删除',
+            clear_first_msg: '确定要删除所有历史记录吗？此操作不可撤销。',
+            cancel: '取消',
+            confirm_delete: '确认删除',
+            clear_second_title: '二次确认',
+            clear_second_msg: '所有点钞记录将被永久清除，确定开始删除吗？',
+            start_delete: '开始删除',
+            clear_success: '所有历史记录已清空',
         }
     },
     zh_TW: {
@@ -93,6 +111,15 @@ const messages = {
             tzw: '停止位',
             csz: '超時值',
             save_setting: '儲存設定',
+            clear_history: '清空歷史記錄',
+            clear_first_title: '確認刪除',
+            clear_first_msg: '確定要刪除所有歷史記錄嗎？此操作不可撤銷。',
+            cancel: '取消',
+            confirm_delete: '確認刪除',
+            clear_second_title: '二次確認',
+            clear_second_msg: '所有點鈔記錄將被永久清除，確定開始刪除嗎？',
+            start_delete: '開始刪除',
+            clear_success: '所有歷史記錄已清空',
         }
     }
 }

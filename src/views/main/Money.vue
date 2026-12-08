@@ -1,7 +1,7 @@
 <script setup>
 import {ref, onMounted, computed, nextTick} from "vue";
-import {Search} from "@element-plus/icons-vue";
-import {get_money_pages, search_money, export_money} from "@/apis/money.js";
+import {Search, Delete} from "@element-plus/icons-vue";
+import {get_money_pages, search_money, export_money, delete_all_money} from "@/apis/money.js";
 import {showMessage} from "@/utils/message.js";
 import {formatDate} from "@/utils/time.js";
 
@@ -38,6 +38,10 @@ const pdf_exporting = ref(false);
 const excel_text = ref('Export Excel');
 const pdf_text = ref('Export PDF');
 const excel_data = ref([]);
+
+const clearDialog = ref(false);
+const clearFinalDialog = ref(false);
+const clearing = ref(false);
 
 
 onMounted(() => {
@@ -100,6 +104,25 @@ const handleSearch = () => {
   }).catch(err => {
     isSearching.value = false;
     showMessage('error', 'Searching failed:' + err)
+  })
+}
+
+const handleClearAll = () => {
+  clearing.value = true;
+  delete_all_money().then(() => {
+    showMessage('success', t('message.clear_success'));
+    clearFinalDialog.value = false;
+    clearDialog.value = false;
+    currentPageData.value = [];
+    count.value = 0;
+    currentPage.value = 1;
+    searchResult.value = [];
+    searchTotal.value = 0;
+    searchDialog.value = false;
+  }).catch(err => {
+    showMessage('error', 'Clear failed:' + err)
+  }).finally(() => {
+    clearing.value = false;
   })
 }
 
@@ -300,6 +323,10 @@ const handleExportPDF = async () => {
             </template>
           </el-input>
         </div>
+        <el-button type="danger" :icon="Delete" style="margin-left: 10px; flex-shrink: 0;"
+                   @click="clearDialog = true">
+          {{ $t('message.clear_history') }}
+        </el-button>
         <div class="function-area">
           <div>
             <el-text type="primary" truncated :title="count">{{$t('message.record_count')}}: {{ count }}</el-text>
@@ -396,6 +423,24 @@ const handleExportPDF = async () => {
         Searching......
       </div>
     </div>
+  </el-dialog>
+
+  <!-- 一次确认 -->
+  <el-dialog v-model="clearDialog" :title="$t('message.clear_first_title')" width="420px">
+    <span>{{ $t('message.clear_first_msg') }}</span>
+    <template #footer>
+      <el-button @click="clearDialog = false">{{ $t('message.cancel') }}</el-button>
+      <el-button type="danger" @click="clearFinalDialog = true">{{ $t('message.confirm_delete') }}</el-button>
+    </template>
+  </el-dialog>
+
+  <!-- 二次确认 -->
+  <el-dialog v-model="clearFinalDialog" :title="$t('message.clear_second_title')" width="420px" append-to-body>
+    <span>{{ $t('message.clear_second_msg') }}</span>
+    <template #footer>
+      <el-button @click="clearFinalDialog = false">{{ $t('message.cancel') }}</el-button>
+      <el-button type="danger" :loading="clearing" @click="handleClearAll">{{ $t('message.start_delete') }}</el-button>
+    </template>
   </el-dialog>
 
 </template>

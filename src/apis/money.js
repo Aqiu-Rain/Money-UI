@@ -28,3 +28,12 @@ export function export_money(data) {
         }
     )
 }
+
+export function delete_all_money() {
+    return axios(
+        {
+            method: 'delete',
+            url: '/money/delete/all'
+        }
+    )
+}
