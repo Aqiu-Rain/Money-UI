@@ -49,17 +49,13 @@ onMounted(() => {
 const url = "ws://127.0.0.1:8000/ws";
 
 const handleConnect = () => {
-  store.connect(url)
-
-  setTimeout(() => {
-    if (store.socket.readyState === WebSocket.OPEN) {
-      let data = {
-        cmd: 'start',
-        param: settingStore.setting
-      }
-      store.sendData(data)
-    }
-  }, 2000)
+  // 连接真正建立后再发送start，不再用固定延时猜测连接状态
+  store.connect(url, () => {
+    store.sendData({
+      cmd: 'start',
+      param: settingStore.setting
+    })
+  })
 }
 
 const handleClose = () => {
@@ -114,7 +110,7 @@ const handleClose = () => {
         <el-table-column prop="sno" :label="$t('message.mno')" width="180" align="center"/>
         <el-table-column fixed="right" prop="image_data" :label="$t('message.mnoImg')" width="300" align="center">
           <template #default="scope">
-            <img :src="'data:image/bmp;base64,' + scope.row.image_data" alt="冠字号码图像" style="height: 40px;">
+            <img :src="scope.row.image_src" alt="冠字号码图像" style="height: 40px;">
           </template>
         </el-table-column>
       </el-table>

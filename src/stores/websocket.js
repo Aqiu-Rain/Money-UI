@@ -9,7 +9,11 @@ export const useWebSocketStore = defineStore('websocketStore', {
             message: '',
             socket: null,
             interval: null,
-            count: 0
+            count: 0,
+            url: '',
+            onConnected: null,
+            manualClose: false,
+            reconnectTimer: null,
         }
     },
     actions: {
@@ -18,37 +22,53 @@ export const useWebSocketStore = defineStore('websocketStore', {
                 // 删除this.data的最后数据
                 this.data.pop()
                 this.data.unshift(data)
-                // showMessage('warning', 'The page has reached the 50-entry setting limit. Previous data has been cleared, but you can view it in the history.')
             } else {
                 this.data.unshift(data)
             }
         },
-        connect(url) {
+        connect(url, onConnected = null) {
+            // 记录连接信息，供断线自动重连使用
+            this.url = url
+            if (onConnected) {
+                this.onConnected = onConnected
+            }
+            this.manualClose = false
+            clearTimeout(this.reconnectTimer)
+
+            // 避免重复创建连接
+            if (this.socket) {
+                this.socket.onclose = null
+                this.socket.close()
+                this.socket = null
+            }
+
             this.socket = new WebSocket(url);
             this.socket.onopen = () => {
                 if (this.socket.readyState === WebSocket.OPEN) {
                     this.status = 'Connected'
                     this.sendHeartbeat()
+                    // 连接真正建立后回调（如发送start命令）
+                    if (this.onConnected) {
+                        this.onConnected()
+                    }
                 }
             };
             this.socket.onclose = () => {
                 clearInterval(this.interval)
-                if (this.socket.readyState === WebSocket.CLOSED) {
-                    this.status = 'Waiting Connect'
-                    this.socket.close()
-                    this.socket = null
+                this.status = 'Waiting Connect'
+                this.socket = null
+                // 非手动关闭时自动重连，重连只恢复连接，不自动重新start串口
+                if (!this.manualClose && this.url) {
+                    this.reconnectTimer = setTimeout(() => {
+                        if (!this.manualClose) {
+                            this.connect(this.url)
+                        }
+                    }, 3000)
                 }
             };
             this.socket.onerror = (e) => {
+                // 只记录日志，关闭与重连统一交给onclose处理
                 console.error('WebSocket Error:', e);
-                if (this.socket.readyState === WebSocket.CLOSED) {
-                    this.socket.close()
-                    this.status = 'Waiting Connect'
-                    this.socket = null
-                    showNotification('Error', 'Websocket connect failed.', 'error', 3000, 'top-right')
-                } else {
-                    showNotification('Error', e, 'error', 3000, 'top-right')
-                }
             };
             this.socket.onmessage = (e) => {
                 const parsedData = JSON.parse(e.data);
@@ -58,8 +78,6 @@ export const useWebSocketStore = defineStore('websocketStore', {
                 } else if (parsedData.type === "notification") {
                     showNotification('Success', parsedData.data, 'success', 3000, 'top-right')
                 } else if (parsedData.type === "error") {
-                    this.socket.close()
-                    this.socket = null
                     showNotification('Error', parsedData.data, 'error', 10000, 'top-right')
                 } else if (parsedData.type === "heart") {
                 } else if (parsedData.type === "warning") {
@@ -68,17 +86,25 @@ export const useWebSocketStore = defineStore('websocketStore', {
             }
         },
         disconnect() {
-            this.socket.close();
-            this.status = 'Waiting Connect'
-            this.socket = null
+            this.manualClose = true
+            clearTimeout(this.reconnectTimer)
             clearInterval(this.interval)
+            if (this.socket) {
+                this.socket.close();
+                this.socket = null
+            }
+            this.status = 'Waiting Connect'
         },
         sendData(data) {
-            this.socket.send(JSON.stringify(data))
+            if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+                this.socket.send(JSON.stringify(data))
+            }
         },
         sendHeartbeat() {
             this.interval = setInterval(() => {
-                this.socket.send(JSON.stringify({cmd:'heart', param:{}}))
+                if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+                    this.socket.send(JSON.stringify({cmd:'heart', param:{}}))
+                }
             }, 60000)
         }
     }

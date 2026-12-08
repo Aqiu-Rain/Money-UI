@@ -64,6 +64,7 @@ onMounted(() => {
     form.baudrate = res.data.baudrate
     form.bytesize = res.data.bytesize
     form.parity = res.data.parity
+    form.stopbits = res.data.stopbits
     form.timeout = res.data.timeout
     form.xonxoff = res.data.xonxoff
     form.rtscts = res.data.rtscts
