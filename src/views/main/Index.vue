@@ -110,7 +110,7 @@ const handleClose = () => {
         <el-table-column prop="sno" :label="$t('message.mno')" width="180" align="center"/>
         <el-table-column fixed="right" prop="image_data" :label="$t('message.mnoImg')" width="300" align="center">
           <template #default="scope">
-            <img :src="'data:image/bmp;base64,' + scope.row.image_data" alt="冠字号码图像" style="height: 40px;">
+            <img :src="scope.row.image_src" alt="冠字号码图像" style="height: 40px;">
           </template>
         </el-table-column>
       </el-table>

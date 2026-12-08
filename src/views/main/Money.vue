@@ -44,10 +44,35 @@ onMounted(() => {
   })
 })
 
-const searchPageItems = computed(() => {
-  const start = (searchCurrentPage.value - 1) * searchPageSize.value;
-  return searchResult.value.slice(start, start + searchPageSize.value);
-})
+// 构造搜索请求体（服务端分页：skip/limit）
+const buildSearchData = (skip) => {
+  let range = []
+  if (start.value !== '' && end.value !== '') {
+    range = [start.value, end.value]
+  }
+  return {
+    q: searchText.value.trim(),
+    code: code.value,
+    date_range: range,
+    skip: skip,
+    limit: searchPageSize.value
+  }
+}
+
+// 拉取搜索结果的某一页（服务端分页，避免一次性载入全部匹配行导致卡死/OOM）
+const fetchSearchPage = (page) => {
+  isSearching.value = true;
+  const skip = (page - 1) * searchPageSize.value;
+  search_money(buildSearchData(skip)).then(res => {
+    searchResult.value = res.data.data;
+    searchTotal.value = res.data.total;
+    searchCurrentPage.value = page;
+    isSearching.value = false;
+  }).catch(err => {
+    isSearching.value = false;
+    showMessage('error', 'Searching failed:' + err)
+  })
+}
 
 const tableHeight = computed(() => {
   return window.innerHeight - 110;
@@ -69,34 +94,13 @@ const handlePageChange = (page) => {
 };
 
 const handleSearchPageChange = (page) => {
-  searchCurrentPage.value = page;
+  fetchSearchPage(page);
 };
 
 const handleSearch = () => {
-  let range = []
-  if (start.value !== '' && end.value !== '') {
-    range = [start.value, end.value]
-  }
-
-  searchDialog.value = true;
-  isSearching.value = true;
   // 每次重新搜索都回到第一页，避免停留在旧页码导致空白
-  searchCurrentPage.value = 1;
-
-  let data = {
-    q: searchText.value.trim(),
-    code: code.value,
-    date_range: range
-  }
-
-  search_money(data).then(res => {
-    searchResult.value = res.data.data;
-    searchTotal.value = res.data.total;
-    isSearching.value = false;
-  }).catch(err => {
-    isSearching.value = false;
-    showMessage('error', 'Searching failed:' + err)
-  })
+  searchDialog.value = true;
+  fetchSearchPage(1);
 }
 
 const handleClearAll = () => {
@@ -216,7 +220,7 @@ const exportToExcel = () => {
         <el-table-column prop="sno" :label="$t('message.mno')" width="180" align="center"/>
         <el-table-column fixed="right" prop="image_data" :label="$t('message.mnoImg')" width="300" align="center">
           <template #default="scope">
-            <img :src="'data:image/bmp;base64,' + scope.row.image_data" alt="冠字号码图像" style="height: 40px;">
+            <img :src="scope.row.image_src" alt="冠字号码图像" style="height: 40px;">
           </template>
         </el-table-column>
       </el-table>
@@ -250,7 +254,7 @@ const exportToExcel = () => {
           </div>
         </div>
         <div>
-          <el-table :data="searchPageItems" border style="width: 100%" :height="400">
+          <el-table :data="searchResult" border style="width: 100%" :height="400">
             <el-table-column prop="create_at" :label="$t('message.datetime')" width="180" fixed="left" align="center">
               <template #default="scope">
                 {{ formatDate(scope.row.create_at) }}
@@ -264,7 +268,7 @@ const exportToExcel = () => {
             <el-table-column prop="sno" :label="$t('message.mno')" width="180" align="center"/>
             <el-table-column fixed="right" prop="image_data" :label="$t('message.mnoImg')" width="300" align="center">
               <template #default="scope">
-                <img :src="'data:image/bmp;base64,' + scope.row.image_data" alt="冠字号码图像" style="height: 40px;">
+                <img :src="scope.row.image_src" alt="冠字号码图像" style="height: 40px;">
               </template>
             </el-table-column>
           </el-table>
