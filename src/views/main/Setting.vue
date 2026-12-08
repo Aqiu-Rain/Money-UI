@@ -1,11 +1,17 @@
 <script setup>
 import {reactive, ref, onMounted} from 'vue'
+import {ElMessageBox} from 'element-plus'
 import {get_setting, update_setting, get_ports} from "@/apis/settings.js";
+import {delete_all_money} from "@/apis/money.js";
 import {useSettingStore} from "@/stores/settings.js";
+import {useWebSocketStore} from "@/stores/websocket.js";
 import {showMessage} from "@/utils/message.js";
 
 const formRef = ref(null)
 const store = useSettingStore();
+const wsStore = useWebSocketStore();
+
+const clearing = ref(false)
 
 
 
@@ -89,6 +95,31 @@ const updateConfig = (FormEl) => {
   })
 
 }
+
+const handleClearAll = () => {
+  ElMessageBox.confirm(
+      '将删除全部点钞记录及历史图片，此操作不可恢复。',
+      '确认清除全部数据？',
+      {
+        confirmButtonText: '确认清除',
+        cancelButtonText: '取消',
+        type: 'warning',
+        confirmButtonClass: 'el-button--danger'
+      }
+  ).then(() => {
+    clearing.value = true
+    delete_all_money().then((res) => {
+      // 同步清空主页面内存中的实时数据
+      wsStore.data = []
+      wsStore.count = 0
+      showMessage('success', `已清除 ${res.data.deleted_count ?? 0} 条数据`)
+    }).catch((err) => {
+      showMessage('error', '清理失败:' + err)
+    }).finally(() => {
+      clearing.value = false
+    })
+  }).catch(() => {})
+}
 </script>
 
 <template>
@@ -142,8 +173,24 @@ const updateConfig = (FormEl) => {
           </el-button>
         </el-form-item>
 
-
       </el-form>
+
+      <el-divider />
+
+      <div class="danger-box">
+        <div class="danger-title">危险操作</div>
+        <div class="danger-desc">清除全部点钞数据（含数据库与历史图片），用于更换机器重新接收。此操作不可恢复。</div>
+        <el-button
+            type="danger"
+            round
+            plain
+            :loading="clearing"
+            style="width: 100%"
+            size="large"
+            @click="handleClearAll">
+          清除全部数据
+        </el-button>
+      </div>
     </div>
   </div>
 </template>
@@ -160,11 +207,35 @@ const updateConfig = (FormEl) => {
 .setting-box {
   width: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   border: 1px solid lightgray;
   border-radius: 10px;
   padding: 20px;
+}
+
+.danger-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed #f56c6c;
+  border-radius: 8px;
+  background: #fef0f0;
+}
+
+.danger-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #f56c6c;
+}
+
+.danger-desc {
+  font-size: 13px;
+  color: #909399;
+  margin-bottom: 4px;
 }
 
 
