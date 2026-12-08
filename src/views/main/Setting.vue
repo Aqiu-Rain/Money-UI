@@ -6,6 +6,9 @@ import {delete_all_money} from "@/apis/money.js";
 import {useSettingStore} from "@/stores/settings.js";
 import {useWebSocketStore} from "@/stores/websocket.js";
 import {showMessage} from "@/utils/message.js";
+import {useI18n} from 'vue-i18n'
+
+const { t } = useI18n()
 
 const formRef = ref(null)
 const store = useSettingStore();
@@ -52,7 +55,7 @@ const form = reactive({
 
 const rules = reactive({
   port: [
-    {required: true, message: '端口不能为空', trigger: 'blur'}
+    {required: true, message: t('message.port') + ' required', trigger: 'blur'}
   ],
 })
 
@@ -89,9 +92,9 @@ const updateConfig = (FormEl) => {
 
     update_setting(form).then((res) => {
       store.setItem(res.data)
-      showMessage('success', '设置更新成功')
+      showMessage('success', t('message.save_setting') + ' OK')
     }).catch((err) => {
-      showMessage('error', '设置更新失败:' + err)
+      showMessage('error', err)
     })
   })
 
@@ -99,11 +102,11 @@ const updateConfig = (FormEl) => {
 
 const handleClearAll = () => {
   ElMessageBox.confirm(
-      '将删除全部点钞记录及历史图片，此操作不可恢复。',
-      '确认清除全部数据？',
+      t('message.clear_first_msg'),
+      t('message.clear_first_title'),
       {
-        confirmButtonText: '确认清除',
-        cancelButtonText: '取消',
+        confirmButtonText: t('message.confirm_delete'),
+        cancelButtonText: t('message.cancel'),
         type: 'warning',
         confirmButtonClass: 'el-button--danger'
       }
@@ -113,9 +116,9 @@ const handleClearAll = () => {
       // 同步清空主页面内存中的实时数据
       wsStore.data = []
       wsStore.count = 0
-      showMessage('success', `已清除 ${res.data.deleted_count ?? 0} 条数据`)
+      showMessage('success', `${t('message.clear_success')} (${res.data.deleted_count ?? 0})`)
     }).catch((err) => {
-      showMessage('error', '清理失败:' + err)
+      showMessage('error', err)
     }).finally(() => {
       clearing.value = false
     })
@@ -179,8 +182,8 @@ const handleClearAll = () => {
       <el-divider />
 
       <div class="danger-box">
-        <div class="danger-title">危险操作</div>
-        <div class="danger-desc">清除全部点钞数据（含数据库与历史图片），用于更换机器重新接收。此操作不可恢复。</div>
+        <div class="danger-title">{{$t('message.danger_zone')}}</div>
+        <div class="danger-desc">{{$t('message.danger_zone_desc')}}</div>
         <el-button
             type="danger"
             round
@@ -189,7 +192,7 @@ const handleClearAll = () => {
             style="width: 100%"
             size="large"
             @click="handleClearAll">
-          清除全部数据
+          {{$t('message.clear_history')}}
         </el-button>
       </div>
     </div>

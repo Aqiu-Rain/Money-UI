@@ -40,6 +40,8 @@ const messages = {
             clear_second_msg: 'All banknote records will be permanently deleted. Do you want to start deleting?',
             start_delete: 'Start Deleting',
             clear_success: 'All history records have been cleared.',
+            danger_zone: 'Danger Zone',
+            danger_zone_desc: 'Clear all historical data. This action cannot be undone.',
         }
     },
     zh: {
@@ -80,6 +82,8 @@ const messages = {
             clear_second_msg: '所有点钞记录将被永久清除，确定开始删除吗？',
             start_delete: '开始删除',
             clear_success: '所有历史记录已清空',
+            danger_zone: '危险操作',
+            danger_zone_desc: '清除所有历史数据，此操作不可恢复。',
         }
     },
     zh_TW: {
@@ -120,6 +124,8 @@ const messages = {
             clear_second_msg: '所有點鈔記錄將被永久清除，確定開始刪除嗎？',
             start_delete: '開始刪除',
             clear_success: '所有歷史記錄已清空',
+            danger_zone: '危險操作',
+            danger_zone_desc: '清除所有歷史數據，此操作不可恢復。',
         }
     }
 }
