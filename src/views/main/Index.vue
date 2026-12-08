@@ -49,17 +49,13 @@ onMounted(() => {
 const url = "ws://127.0.0.1:8000/ws";
 
 const handleConnect = () => {
-  store.connect(url)
-
-  setTimeout(() => {
-    if (store.socket.readyState === WebSocket.OPEN) {
-      let data = {
-        cmd: 'start',
-        param: settingStore.setting
-      }
-      store.sendData(data)
-    }
-  }, 2000)
+  // 连接真正建立后再发送start，不再用固定延时猜测连接状态
+  store.connect(url, () => {
+    store.sendData({
+      cmd: 'start',
+      param: settingStore.setting
+    })
+  })
 }
 
 const handleClose = () => {
