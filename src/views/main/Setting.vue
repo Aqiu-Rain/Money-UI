@@ -7,8 +7,10 @@ import {useSettingStore} from "@/stores/settings.js";
 import {useWebSocketStore} from "@/stores/websocket.js";
 import {showMessage} from "@/utils/message.js";
 import {useI18n} from 'vue-i18n'
+import pkg from '@root/package.json'
 
 const { t } = useI18n()
+const appVersion = pkg.version
 
 const formRef = ref(null)
 const store = useSettingStore();
@@ -195,6 +197,10 @@ const handleClearAll = () => {
           {{$t('message.clear_history')}}
         </el-button>
       </div>
+
+      <div class="version-box">
+        {{$t('message.version')}} v{{ appVersion }}
+      </div>
     </div>
   </div>
 </template>
@@ -240,6 +246,14 @@ const handleClearAll = () => {
   font-size: 13px;
   color: #909399;
   margin-bottom: 4px;
+}
+
+.version-box {
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  color: #c0c4cc;
+  margin-top: 8px;
 }
 
 

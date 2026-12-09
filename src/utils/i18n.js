@@ -42,6 +42,7 @@ const messages = {
             clear_success: 'All history records have been cleared.',
             danger_zone: 'Danger Zone',
             danger_zone_desc: 'Clear all historical data. This action cannot be undone.',
+            clear_realtime: 'Clear Data',
         }
     },
     zh: {
@@ -84,6 +85,7 @@ const messages = {
             clear_success: '所有历史记录已清空',
             danger_zone: '危险操作',
             danger_zone_desc: '清除所有历史数据，此操作不可恢复。',
+            clear_realtime: '清除数据',
         }
     },
     zh_TW: {
@@ -126,6 +128,7 @@ const messages = {
             clear_success: '所有歷史記錄已清空',
             danger_zone: '危險操作',
             danger_zone_desc: '清除所有歷史數據，此操作不可恢復。',
+            clear_realtime: '清除數據',
         }
     }
 }

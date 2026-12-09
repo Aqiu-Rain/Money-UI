@@ -1,6 +1,6 @@
 <script setup>
 import {ref, onMounted, computed} from "vue";
-import {Search, Money, SwitchButton, Service} from "@element-plus/icons-vue";
+import {Search, Money, SwitchButton, Service, Delete} from "@element-plus/icons-vue";
 import {useWebSocketStore} from "@/stores/websocket.js";
 import {showMessage} from "@/utils/message.js";
 import {get_setting} from "@/apis/settings.js";
@@ -62,6 +62,12 @@ const handleClose = () => {
   store.disconnect()
 }
 
+const handleClearPage = () => {
+  store.data = []
+  store.count = 0
+  showMessage('success', t('message.clear_success'))
+}
+
 </script>
 
 
@@ -80,22 +86,17 @@ const handleClose = () => {
               :suffix-icon="Search"/>
         </div>
         <div class="function-area">
-          <div style="width: 120px;">
-                <el-tag>{{store.count}}</el-tag>
-<!--            <el-tag type="success" round v-if="store.data.length < 50">{{store.data.length}}</el-tag>-->
-<!--            <el-tag type="warning" round v-else>{{store.data.length}}</el-tag>-->
-<!--            <el-divider direction="vertical"></el-divider>-->
-<!--            <el-tag type="success" round>60</el-tag>-->
-          </div>
-          <div style="flex:1;display: flex;align-items: center;justify-content: flex-end;">
-            <el-tag round type="primary" style="margin-right: 15px;">{{ store.status }}</el-tag>
-            <el-button :icon="Service" round type="primary" @click="handleConnect" :disabled="store.socket !== null">
-              {{$t('message.start')}}
-            </el-button>
-            <el-button :icon="SwitchButton" round type="danger" @click="handleClose" :disabled="store.socket === null">
-              {{$t('message.stop')}}
-            </el-button>
-          </div>
+          <el-tag size="large">{{store.count}}</el-tag>
+          <el-button :icon="Delete" round size="large" type="warning" plain @click="handleClearPage">
+            {{$t('message.clear_realtime')}}
+          </el-button>
+          <el-tag round size="large" type="primary">{{ store.status }}</el-tag>
+          <el-button :icon="Service" round size="large" type="primary" @click="handleConnect" :disabled="store.socket !== null">
+            {{$t('message.start')}}
+          </el-button>
+          <el-button :icon="SwitchButton" round size="large" type="danger" @click="handleClose" :disabled="store.socket === null">
+            {{$t('message.stop')}}
+          </el-button>
         </div>
       </div>
     </div>
@@ -160,9 +161,9 @@ const handleClose = () => {
 .function-area {
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  width: 400px;
+  gap: 10px;
   height: 100%;
+  flex-shrink: 0;
 }
 
 .content {
