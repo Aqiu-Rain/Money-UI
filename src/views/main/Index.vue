@@ -5,9 +5,13 @@ import {useWebSocketStore} from "@/stores/websocket.js";
 import {showMessage} from "@/utils/message.js";
 import {get_setting} from "@/apis/settings.js";
 import {useSettingStore} from "@/stores/settings.js";
+import {delete_all_money} from "@/apis/money.js";
+import {ElMessageBox} from 'element-plus'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+
+const clearing = ref(false)
 
 const searchText = ref('')
 const tableHeight = computed(() => {
@@ -62,10 +66,28 @@ const handleClose = () => {
   store.disconnect()
 }
 
-const handleClearPage = () => {
-  store.data = []
-  store.count = 0
-  showMessage('success', t('message.clear_success'))
+const handleClearAll = () => {
+  ElMessageBox.confirm(
+      t('message.clear_first_msg'),
+      t('message.clear_first_title'),
+      {
+        confirmButtonText: t('message.confirm_delete'),
+        cancelButtonText: t('message.cancel'),
+        type: 'warning',
+        confirmButtonClass: 'el-button--danger'
+      }
+  ).then(() => {
+    clearing.value = true
+    delete_all_money().then((res) => {
+      store.data = []
+      store.count = 0
+      showMessage('success', `${t('message.clear_success')} (${res.data.deleted_count ?? 0})`)
+    }).catch((err) => {
+      showMessage('error', err)
+    }).finally(() => {
+      clearing.value = false
+    })
+  }).catch(() => {})
 }
 
 </script>
@@ -87,7 +109,7 @@ const handleClearPage = () => {
         </div>
         <div class="function-area">
           <el-tag size="large">{{store.count}}</el-tag>
-          <el-button :icon="Delete" round size="large" type="warning" plain @click="handleClearPage">
+          <el-button :icon="Delete" round size="large" type="warning" plain :loading="clearing" @click="handleClearAll">
             {{$t('message.clear_realtime')}}
           </el-button>
           <el-tag round size="large" type="primary">{{ store.status }}</el-tag>
